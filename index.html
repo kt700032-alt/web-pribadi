@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Petualangan — Website Pribadi</title>
+
+  <!-- Font bergaya ramah & modern seperti kartu cerita di video -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navigasi atas -->
+  <header class="navbar">
+    <a href="#beranda" class="brand" id="nav-home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">Blog Pribadi</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navigasi utama">
+      <button type="button" class="nav-btn active" data-target="tentang">Tentang Saya</button>
+      <button type="button" class="nav-btn" data-target="portofolio">Portofolio</button>
+      <button type="button" class="nav-btn nav-btn-accent" data-target="kontak">Kontak</button>
+    </nav>
+  </header>
+
+  <!-- Area utama peta pulau interaktif -->
+  <main id="beranda" class="world">
+    <!-- Awan latar dekoratif yang bergerak pelan -->
+    <div class="ambient-cloud cloud-1" aria-hidden="true"></div>
+    <div class="ambient-cloud cloud-2" aria-hidden="true"></div>
+
+    <!-- Judul di area langit atas -->
+    <div class="hero-banner">
+      <h1 class="hero-title">SELAMAT DATANG</h1>
+      <p class="hero-subtitle">Klik salah satu wilayah di pulau untuk mulai menjelajah</p>
+    </div>
+
+    <!-- Panggung peta 16:9 agar posisi pin & jalur selalu pas dengan gambar pulau -->
+    <div class="map-stage" id="map-stage">
+      <img
+        src="island.jpg"
+        alt="Peta pulau melayang interaktif"
+        class="island-image"
+        draggable="false"
+      />
+
+      <!-- Jalur titik-titik bercahaya antar wilayah (koordinat 0-100) -->
+      <svg
+        class="path-layer"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <!-- Garis dasar samar penghubung 3 wilayah -->
+        <path
+          class="path-base"
+          d="M 27 62 Q 34 60 40 54 Q 46 47 55 46"
+        />
+        <path
+          class="path-base"
+          d="M 27 62 Q 33 67 39 67 Q 50 72 62 68 Q 68 65 72 63"
+        />
+        <path
+          class="path-base"
+          d="M 55 46 Q 60 52 60 57 Q 65 61 72 63"
+        />
+
+        <!-- Garis aktif bercahaya yang muncul saat berpindah -->
+        <path id="active-route" class="path-glow" d="" />
+      </svg>
+
+      <!-- Karakter kecil yang berjalan mengikuti rute -->
+      <div class="traveler" id="traveler" aria-hidden="true">
+        <div class="traveler-shadow"></div>
+        <div class="traveler-body">
+          <div class="traveler-head">
+            <span class="traveler-hair"></span>
+            <span class="traveler-eyes"></span>
+          </div>
+          <div class="traveler-torso">
+            <span class="traveler-backpack"></span>
+          </div>
+          <div class="traveler-legs">
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pin 1: Tentang Saya (area perkemahan kiri) -->
+      <button
+        type="button"
+        class="island-pin pin-active"
+        data-section="tentang"
+        style="left: 24%; top: 71%;"
+        aria-label="Buka bagian Tentang Saya"
+      >
+        <span class="pin-pulse" aria-hidden="true"></span>
+        <span class="pin-icon" aria-hidden="true">🏕️</span>
+        <span class="pin-label">TENTANG SAYA</span>
+      </button>
+
+      <!-- Pin 2: Portofolio (area menara biru atas) -->
+      <button
+        type="button"
+        class="island-pin"
+        data-section="portofolio"
+        style="left: 55%; top: 49%;"
+        aria-label="Buka bagian Portofolio"
+      >
+        <span class="pin-pulse" aria-hidden="true"></span>
+        <span class="pin-icon" aria-hidden="true">🏰</span>
+        <span class="pin-label">PORTOFOLIO</span>
+      </button>
+
+      <!-- Pin 3: Kontak (area rumah kayu kanan) -->
+      <button
+        type="button"
+        class="island-pin"
+        data-section="kontak"
+        style="left: 74%; top: 72%;"
+        aria-label="Buka bagian Kontak"
+      >
+        <span class="pin-pulse" aria-hidden="true"></span>
+        <span class="pin-icon" aria-hidden="true">📬</span>
+        <span class="pin-label">KONTAK</span>
+      </button>
+    </div>
+
+    <!-- Petunjuk kecil & navigasi cepat di bawah layar -->
+    <div class="map-hint">
+      <span>Pilih lokasi di peta atau tombol navigasi di atas</span>
+    </div>
+  </main>
+
+  <!-- Overlay Kartu Popup -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section
+      class="story-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <button
+        type="button"
+        class="modal-close"
+        id="modal-close"
+        aria-label="Tutup kartu"
+      >
+        ✕
+      </button>
+
+      <!-- Konten: Tentang Saya -->
+      <div class="modal-panel" data-panel="tentang" hidden>
+        <div class="about-layout">
+          <div class="polaroid">
+            <div class="polaroid-photo">
+              <span class="polaroid-avatar" aria-hidden="true">🧭</span>
+            </div>
+            <p class="polaroid-caption">Penjelajah Kode &amp; Desain</p>
+          </div>
+
+          <div class="about-text">
+            <span class="panel-tag">🏕️ Wilayah Barat • Tentang Saya</span>
+            <h2 id="modal-title">Halo, Saya Nama Kamu!</h2>
+            <p>
+              Selamat datang di pulau kecil saya. Di sini saya berbagi profil singkat,
+              karya yang pernah saya buat, dan cara terbaik untuk terhubung dengan saya.
+            </p>
+            <p>
+              Silakan ganti teks ini lewat editor GitHub sesuai minat, keahlian, dan
+              cerita kamu sendiri.
+            </p>
+
+            <div class="chip-group">
+              <span class="chip">HTML &amp; CSS</span>
+              <span class="chip">JavaScript</span>
+              <span class="chip">Desain UI</span>
+              <span class="chip">GitHub Pages</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Konten: Portofolio -->
+      <div class="modal-panel" data-panel="portofolio" hidden>
+        <span class="panel-tag">🏰 Menara Tengah • Portofolio</span>
+        <h2>Karya &amp; Proyek Pilihan</h2>
+        <p class="panel-intro">
+          Beberapa proyek yang pernah saya kerjakan. Ganti judul, deskripsi, dan tautannya
+          kapan saja langsung di file <code>index.html</code>.
+        </p>
+
+        <div class="portfolio-grid">
+          <article class="project-card">
+            <div class="project-thumb thumb-sky">🌐</div>
+            <div class="project-info">
+              <h3>Website Pribadi Peta Pulau</h3>
+              <p>Halaman profil interaktif dengan navigasi ala peta game menggunakan HTML, CSS, dan JS murni.</p>
+              <a href="#" class="project-link" target="_blank" rel="noopener">Lihat Proyek →</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-thumb thumb-mint">📱</div>
+            <div class="project-info">
+              <h3>Proyek Kedua Kamu</h3>
+              <p>Tambahkan deskripsi singkat tentang aplikasi, desain, atau eksperimen yang pernah kamu buat.</p>
+              <a href="#" class="project-link" target="_blank" rel="noopener">Lihat Proyek →</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-thumb thumb-peach">🎨</div>
+            <div class="project-info">
+              <h3>Proyek Ketiga Kamu</h3>
+              <p>Kamu bisa menaruh link demo GitHub Pages atau repositori proyek lain di sini.</p>
+              <a href="#" class="project-link" target="_blank" rel="noopener">Lihat Proyek →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Konten: Kontak -->
+      <div class="modal-panel" data-panel="kontak" hidden>
+        <span class="panel-tag">📬 Rumah Timur • Kontak</span>
+        <h2>Kirim Pesan atau Sapa Saya</h2>
+        <p class="panel-intro">
+          Tertarik berdiskusi atau berkolaborasi? Hubungi saya lewat tautan di bawah atau
+          kirim pesan cepat.
+        </p>
+
+        <div class="contact-layout">
+          <div class="contact-links">
+            <a class="contact-item" href="mailto:emailkamu@example.com">
+              <span aria-hidden="true">✉️</span>
+              <div>
+                <strong>Email</strong>
+                <span>emailkamu@example.com</span>
+              </div>
+            </a>
+
+            <a class="contact-item" href="https://github.com/usernamekamu" target="_blank" rel="noopener">
+              <span aria-hidden="true">🐙</span>
+              <div>
+                <strong>GitHub</strong>
+                <span>github.com/usernamekamu</span>
+              </div>
+            </a>
+
+            <a class="contact-item" href="https://instagram.com/usernamekamu" target="_blank" rel="noopener">
+              <span aria-hidden="true">📸</span>
+              <div>
+                <strong>Instagram</strong>
+                <span>@usernamekamu</span>
+              </div>
+            </a>
+          </div>
+
+          <form class="contact-form" id="contact-form">
+            <label>
+              <span>Nama</span>
+              <input type="text" id="sender-name" placeholder="Nama kamu" required />
+            </label>
+            <label>
+              <span>Pesan</span>
+              <textarea id="sender-message" rows="3" placeholder="Tulis pesan singkat..." required></textarea>
+            </label>
+            <button type="submit" class="submit-btn">Kirim Pesan</button>
+            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tombol bantuan cepat pojok kanan bawah -->
+  <button
+    type="button"
+    class="fab-contact"
+    id="fab-contact"
+    aria-label="Langsung ke Kontak"
+    title="Hubungi Saya"
+  >
+    💬
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
